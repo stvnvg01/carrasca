@@ -72,11 +72,13 @@
       cursor: ns-resize;
     }
 
-    .profile-btn {
+    .profile-btn,
+    .size-btn {
       transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    .profile-btn.active {
+    .profile-btn.active,
+    .size-btn.active {
       background: linear-gradient(180deg, rgba(226, 232, 240, 0.22) 0%, rgba(148, 163, 184, 0.12) 100%);
       color: #ffffff;
       border-color: rgba(226, 232, 240, 0.4);
@@ -97,27 +99,34 @@
 
     <!-- Encabezado y Selector de Perfil Metálico -->
     <header class="w-full max-w-md mx-auto flex flex-col gap-2 z-20 shrink-0">
-      <div class="flex items-center justify-between px-1">
-        <div class="flex items-center gap-2">
-          <span id="statusLed" class="w-2.5 h-2.5 rounded-full bg-sky-400 shadow-[0_0_10px_rgba(56,189,248,0.85)] transition-colors"></span>
-          <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-slate-100">
+      <!-- Fila 1: Título + Crédito Instagram -->
+      <div class="flex items-center justify-between gap-2 px-0.5">
+        <div class="flex items-center gap-2 min-w-0">
+          <span id="statusLed" class="w-2.5 h-2.5 shrink-0 rounded-full bg-sky-400 shadow-[0_0_10px_rgba(56,189,248,0.85)] transition-colors"></span>
+          <h1 class="text-[15px] sm:text-lg font-extrabold tracking-tight text-slate-100 whitespace-nowrap">
             Carrasca <span class="text-slate-400 font-semibold">Paisa</span>
           </h1>
         </div>
-        <div class="flex items-center gap-2">
-          <div class="w-12 h-1.5 rounded-full bg-slate-800 overflow-hidden border border-slate-700/70" aria-hidden="true">
-            <div id="velMeter" class="h-full w-0 bg-gradient-to-r from-sky-400 to-white transition-all duration-75"></div>
-          </div>
-          <span id="muteBadge" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-slate-800/80 border border-slate-700/80 text-slate-400 transition-all">
-            Acero Inox
-          </span>
-        </div>
+        <a
+          href="https://www.instagram.com/brayanviolencia?avpt=bXZseDV0eXowc3M0&utm_source=qr"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-800/80 border border-slate-700/80 text-slate-200 hover:border-pink-400/50 text-[11px] font-medium whitespace-nowrap shrink-0 transition-colors"
+          aria-label="Instagram de Brayan Valencia"
+        >
+          <svg class="w-3 h-3 text-pink-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+            <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+            <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+          </svg>
+          <span>IG · Brayan Valencia</span>
+        </a>
       </div>
 
-      <!-- 3 Perfiles Metálicos -->
+      <!-- Fila 2: 3 Perfiles Metálicos -->
       <div class="grid grid-cols-3 gap-1 p-1 rounded-2xl bg-slate-900/90 border border-slate-800 shadow-inner">
         <button id="profReal" type="button" data-profile="real" class="profile-btn active py-2 px-1 rounded-xl text-xs font-semibold border border-transparent text-slate-400">
-          Real Paisa
+          Tradicional
         </button>
         <button id="profBrillante" type="button" data-profile="brillante" class="profile-btn py-2 px-1 rounded-xl text-xs font-semibold border border-transparent text-slate-400">
           Más Brillante
@@ -125,6 +134,35 @@
         <button id="profSeco" type="button" data-profile="seco" class="profile-btn py-2 px-1 rounded-xl text-xs font-semibold border border-transparent text-slate-400">
           Seco / Corto
         </button>
+      </div>
+
+      <!-- Fila 3: 3 Tamaños + Tono e Indicador de Estado -->
+      <div class="flex items-center justify-between gap-2 px-0.5">
+        <div class="inline-flex items-center gap-0.5 p-0.5 rounded-xl bg-slate-900/90 border border-slate-800 shadow-inner">
+          <button type="button" data-size="normal" class="size-btn active px-2.5 py-1 rounded-lg text-[11px] font-semibold border border-transparent text-slate-400">
+            Normal
+          </button>
+          <button type="button" data-size="grande" class="size-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold border border-transparent text-slate-400">
+            Grande
+          </button>
+          <button type="button" data-size="xl" class="size-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold border border-transparent text-slate-400">
+            XL
+          </button>
+        </div>
+
+        <div class="flex items-center gap-1.5 shrink-0">
+          <span id="toneLabel" class="text-[11px] font-semibold text-sky-300/90">
+            Agudo
+          </span>
+          <span id="muteBadge" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-slate-800/80 border border-slate-700/80 text-slate-400 transition-all whitespace-nowrap">
+            Acero Inox
+          </span>
+        </div>
+      </div>
+
+      <!-- Barra delgada de velocidad -->
+      <div class="w-full h-1 rounded-full bg-slate-800/90 overflow-hidden" aria-hidden="true">
+        <div id="velMeter" class="h-full w-0 bg-gradient-to-r from-sky-400 to-white transition-all duration-75"></div>
       </div>
     </header>
 
@@ -138,18 +176,24 @@
 
     <!-- Controles Inferiores -->
     <footer class="w-full max-w-md mx-auto grid grid-cols-2 gap-3 z-20 shrink-0">
-      <button id="btnAccent" type="button" class="action-btn py-3.5 px-4 rounded-2xl bg-gradient-to-b from-slate-700/60 to-slate-800/80 border border-slate-500/40 text-slate-100 font-semibold text-sm shadow-lg flex items-center justify-center gap-2">
-        <svg class="w-4 h-4 text-sky-300" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/>
-        </svg>
-        Golpe / Acento
+      <button id="btnAccent" type="button" class="action-btn py-2.5 px-3 rounded-2xl bg-gradient-to-b from-slate-700/60 to-slate-800/80 border border-slate-500/40 text-slate-100 shadow-lg flex flex-col items-center justify-center gap-0.5">
+        <span class="inline-flex items-center gap-1.5 font-semibold text-sm leading-tight">
+          <svg class="w-4 h-4 text-sky-300 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+          </svg>
+          Golpe / Acento
+        </span>
+        <span class="text-[11px] font-normal text-slate-400 leading-tight">Toque rápido</span>
       </button>
 
-      <button id="btnMute" type="button" class="action-btn py-3.5 px-4 rounded-2xl bg-slate-900/90 border border-slate-700/80 text-slate-300 font-semibold text-sm shadow-lg flex items-center justify-center gap-2">
-        <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636"/>
-        </svg>
-        Apagar (Mantener)
+      <button id="btnMute" type="button" class="action-btn py-2.5 px-3 rounded-2xl bg-slate-900/90 border border-slate-700/80 text-slate-300 shadow-lg flex flex-col items-center justify-center gap-0.5">
+        <span class="inline-flex items-center gap-1.5 font-semibold text-sm leading-tight">
+          <svg class="w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636"/>
+          </svg>
+          Apagar (Mantener)
+        </span>
+        <span class="text-[11px] font-normal text-slate-400 leading-tight">Mantén al raspar</span>
       </button>
     </footer>
 
@@ -157,18 +201,18 @@
 
   <script>
     /**
-     * Carrasca Metálica Paisa - Motor Visual Canvas 2D + Síntesis Metálica Multicapa
+     * Carrasca Metálica Paisa - Motor Visual Canvas 2D + Síntesis Metálica v1 Exacta
      * Optimizado para iPhone (Safari iOS) y navegadores de escritorio.
      */
     (function () {
       'use strict';
 
       // ==========================================================
-      // 1. CONFIGURACIÓN Y PERFILES METÁLICOS
+      // 1. CONFIGURACIÓN, PERFILES METÁLICOS Y TAMAÑOS
       // ==========================================================
       const PROFILES = {
         real: {
-          name: 'Real Paisa',
+          name: 'Tradicional',
           hpFreq: 2200,
           bp1Freq: 3800,     // Presencia "ch/sh" del acero
           bp1Q: 1.6,
@@ -214,11 +258,15 @@
         }
       };
 
-      const NUM_ROWS = 48; // Filas densas de puntos metálicos en relieve
-      const NUM_COLS = 22; // Columnas proyectadas en la curvatura del cilindro
+      const SIZES = {
+        normal: { label: 'Normal', tone: 'Agudo', scaleW: 1.0,  scaleH: 1.0,  rows: 48, cols: 22, freqMult: 1.0,  shelfMult: 1.0  },
+        grande: { label: 'Grande', tone: 'Medio', scaleW: 1.18, scaleH: 1.08, rows: 52, cols: 24, freqMult: 0.90, shelfMult: 0.92 },
+        xl:     { label: 'XL',     tone: 'Grave', scaleW: 1.36, scaleH: 1.15, rows: 56, cols: 26, freqMult: 0.81, shelfMult: 0.85 }
+      };
 
       // Estado general
       let currentProfileKey = 'real';
+      let currentSizeKey = 'normal';
       let isButtonMuted = false;
       let activeTouchCount = 0;
       let hasInteracted = false;
@@ -258,10 +306,12 @@
       const hintPill = document.getElementById('hintPill');
       const statusLed = document.getElementById('statusLed');
       const velMeter = document.getElementById('velMeter');
+      const toneLabel = document.getElementById('toneLabel');
       const muteBadge = document.getElementById('muteBadge');
       const btnAccent = document.getElementById('btnAccent');
       const btnMute = document.getElementById('btnMute');
       const profileButtons = document.querySelectorAll('.profile-btn');
+      const sizeButtons = document.querySelectorAll('.size-btn');
 
       // Geometría del cilindro (calculada en resize)
       let dpr = Math.min(window.devicePixelRatio || 1, 3);
@@ -271,7 +321,7 @@
       let cylinderOffscreen = null;
 
       // ==========================================================
-      // 2. MOTOR DE AUDIO METÁLICO REALISTA (WEB AUDIO API)
+      // 2. MOTOR DE AUDIO METÁLICO V1 EXACTO (WEB AUDIO API)
       // ==========================================================
       let audioCtx = null;
       let whiteNoiseBuffer = null;
@@ -299,6 +349,9 @@
             const AudioContextClass = window.AudioContext || window.webkitAudioContext;
             audioCtx = new AudioContextClass();
 
+            const sz = SIZES[currentSizeKey];
+            const prof = PROFILES[currentProfileKey];
+
             masterGain = audioCtx.createGain();
             masterGain.gain.value = 0.95;
 
@@ -311,8 +364,8 @@
             // Realce High-Shelf sutil para presencia nítida de acero grabado de cerca
             masterHighShelf = audioCtx.createBiquadFilter();
             masterHighShelf.type = 'highshelf';
-            masterHighShelf.frequency.setValueAtTime(6400, audioCtx.currentTime);
-            masterHighShelf.gain.setValueAtTime(PROFILES[currentProfileKey].shelfGain, audioCtx.currentTime);
+            masterHighShelf.frequency.setValueAtTime(6400 * sz.freqMult, audioCtx.currentTime);
+            masterHighShelf.gain.setValueAtTime(prof.shelfGain * sz.shelfMult, audioCtx.currentTime);
 
             // Compresor sutil para pegada consistente sin distorsionar
             const compressor = audioCtx.createDynamicsCompressor();
@@ -361,11 +414,13 @@
 
       /**
        * Crea la capa continua de fricción metálica:
-       * Ruido 3s en bucle -> High-Pass (~2200 Hz) -> [Bandpass 1 ("ch/sh") || Bandpass 2 (varillas)] -> Gain
+       * Ruido 3s en bucle -> High-Pass -> [Bandpass 1 ("ch/sh") || Bandpass 2 (varillas)] -> Gain
        */
       function setupContinuousFriction() {
         const now = audioCtx.currentTime;
         const prof = PROFILES[currentProfileKey];
+        const sz = SIZES[currentSizeKey];
+        const mult = sz.freqMult;
 
         frictionSource = audioCtx.createBufferSource();
         frictionSource.buffer = whiteNoiseBuffer;
@@ -373,21 +428,21 @@
 
         frictionHP = audioCtx.createBiquadFilter();
         frictionHP.type = 'highpass';
-        frictionHP.frequency.setValueAtTime(prof.hpFreq, now);
+        frictionHP.frequency.setValueAtTime(prof.hpFreq * mult, now);
 
-        // Rama 1: presencia "ch/sh" del cilindro de acero (~3400-4200 Hz)
+        // Rama 1: presencia "ch/sh" del cilindro de acero
         frictionBP1 = audioCtx.createBiquadFilter();
         frictionBP1.type = 'bandpass';
-        frictionBP1.frequency.setValueAtTime(prof.bp1Freq, now);
+        frictionBP1.frequency.setValueAtTime(prof.bp1Freq * mult, now);
         frictionBP1.Q.setValueAtTime(prof.bp1Q, now);
 
         const bp1Gain = audioCtx.createGain();
         bp1Gain.gain.setValueAtTime(0.75, now);
 
-        // Rama 2: brillo fino de las varillas metálicas (~7800-9800 Hz)
+        // Rama 2: brillo fino de las varillas metálicas
         frictionBP2 = audioCtx.createBiquadFilter();
         frictionBP2.type = 'bandpass';
-        frictionBP2.frequency.setValueAtTime(prof.bp2Freq, now);
+        frictionBP2.frequency.setValueAtTime(prof.bp2Freq * mult, now);
         frictionBP2.Q.setValueAtTime(prof.bp2Q, now);
 
         const bp2Gain = audioCtx.createGain();
@@ -418,6 +473,7 @@
         if (!audioCtx || !frictionGainNode || !frictionBP1 || !frictionBP2) return;
         const now = audioCtx.currentTime;
         const prof = PROFILES[currentProfileKey];
+        const mult = SIZES[currentSizeKey].freqMult;
         const muted = isMuted();
 
         // Actualizar filtro de apagado global suavemente
@@ -436,10 +492,10 @@
 
         // Diferencia direccional: subir (+500 Hz, "tsss"), bajar (-400 Hz, "chhh")
         const dirOffset = dir < 0 ? 500 : -400;
-        const f1 = Math.max(2400, prof.bp1Freq + dirOffset + vel * 280);
-        const f2 = Math.max(5500, prof.bp2Freq + dirOffset * 1.1 + vel * 450);
+        const f1 = Math.max(2400 * mult, (prof.bp1Freq + dirOffset + vel * 280) * mult);
+        const f2 = Math.max(5500 * mult, (prof.bp2Freq + dirOffset * 1.1 + vel * 450) * mult);
 
-        frictionHP.frequency.setTargetAtTime(prof.hpFreq, now, 0.02);
+        frictionHP.frequency.setTargetAtTime(prof.hpFreq * mult, now, 0.02);
         frictionBP1.frequency.setTargetAtTime(f1, now, 0.015);
         frictionBP1.Q.setTargetAtTime(prof.bp1Q, now, 0.02);
         frictionBP2.frequency.setTargetAtTime(f2, now, 0.015);
@@ -456,6 +512,7 @@
         if (audioCtx.state === 'suspended') audioCtx.resume();
 
         const prof = PROFILES[currentProfileKey];
+        const mult = SIZES[currentSizeKey].freqMult;
         const muted = isMuted();
         const now = audioCtx.currentTime;
         const dirOffset = direction < 0 ? 500 : -400;
@@ -466,12 +523,12 @@
 
         const hp = audioCtx.createBiquadFilter();
         hp.type = 'highpass';
-        hp.frequency.setValueAtTime(prof.hpFreq, now);
+        hp.frequency.setValueAtTime(prof.hpFreq * mult, now);
 
         const bp = audioCtx.createBiquadFilter();
         bp.type = 'bandpass';
         const baseGrainFreq = prof.grainMinFreq + Math.random() * (prof.grainMaxFreq - prof.grainMinFreq);
-        const grainFreq = Math.max(3000, baseGrainFreq + dirOffset);
+        const grainFreq = Math.max(3000 * mult, (baseGrainFreq + dirOffset) * mult);
         bp.frequency.setValueAtTime(muted ? grainFreq * 0.65 : grainFreq, now);
         bp.Q.setValueAtTime(muted ? 1.1 : 1.75, now);
 
@@ -502,7 +559,7 @@
 
           const clickBP = audioCtx.createBiquadFilter();
           clickBP.type = 'bandpass';
-          clickBP.frequency.setValueAtTime(6200 + Math.random() * 2600 + dirOffset * 0.5, now);
+          clickBP.frequency.setValueAtTime((6200 + Math.random() * 2600 + dirOffset * 0.5) * mult, now);
           clickBP.Q.setValueAtTime(3.2, now);
 
           const clickEnv = audioCtx.createGain();
@@ -529,6 +586,7 @@
         if (!audioCtx || !whiteNoiseBuffer) return;
 
         const now = audioCtx.currentTime;
+        const mult = SIZES[currentSizeKey].freqMult;
         const muted = isMuted();
 
         // 1. Ráfaga seca de impacto metálico (25 ms)
@@ -537,11 +595,11 @@
 
         const hp = audioCtx.createBiquadFilter();
         hp.type = 'highpass';
-        hp.frequency.setValueAtTime(2000, now);
+        hp.frequency.setValueAtTime(2000 * mult, now);
 
         const bp = audioCtx.createBiquadFilter();
         bp.type = 'bandpass';
-        bp.frequency.setValueAtTime(muted ? 2800 : 5200, now);
+        bp.frequency.setValueAtTime((muted ? 2800 : 5200) * mult, now);
         bp.Q.setValueAtTime(1.5, now);
 
         const nGain = audioCtx.createGain();
@@ -562,7 +620,7 @@
 
         const bodyBP = audioCtx.createBiquadFilter();
         bodyBP.type = 'bandpass';
-        bodyBP.frequency.setValueAtTime(muted ? 1400 : 2400, now);
+        bodyBP.frequency.setValueAtTime((muted ? 1400 : 2400) * mult, now);
         bodyBP.Q.setValueAtTime(2.4, now);
 
         const bodyGain = audioCtx.createGain();
@@ -597,12 +655,23 @@
         canvas.width = Math.floor(stageW * dpr);
         canvas.height = Math.floor(stageH * dpr);
 
-        // Dimensiones del cilindro centrado (dejando espacio para la manija izquierda y el trinche derecho)
-        const maxCylW = Math.min(stageW * 0.52, 210);
-        const minCylW = Math.min(stageW * 0.44, 145);
-        cyl.w = Math.max(minCylW, maxCylW);
-        cyl.h = Math.min(stageH * 0.88, 560);
-        cyl.x = (stageW - cyl.w) * 0.44; // Ligeramente a la izquierda para dar espacio al mango del trinche
+        // Dimensiones base idénticas a v1
+        const baseW = Math.max(Math.min(stageW * 0.44, 145), Math.min(stageW * 0.52, 210));
+        const baseH = Math.min(stageH * 0.88, 560);
+
+        if (currentSizeKey === 'grande') {
+          cyl.w = Math.min(baseW * 1.18, stageW * 0.66, 250);
+          cyl.h = Math.min(baseH * 1.08, stageH * 0.93, 620);
+        } else if (currentSizeKey === 'xl') {
+          cyl.w = Math.min(baseW * 1.36, stageW * 0.78, 290);
+          cyl.h = Math.min(baseH * 1.15, stageH * 0.97, 680);
+        } else {
+          cyl.w = baseW;
+          cyl.h = baseH;
+        }
+
+        const handleOutOffset = Math.min(26, cyl.w * 0.14);
+        cyl.x = Math.max(handleOutOffset + 10, (stageW - cyl.w) * 0.44);
         cyl.y = (stageH - cyl.h) * 0.5;
 
         // Posición de descanso del trinche
@@ -628,12 +697,15 @@
         octx.scale(dpr, dpr);
 
         const { x, y, w, h } = cyl;
+        const sz = SIZES[currentSizeKey];
+        const numRows = sz.rows;
+        const numCols = sz.cols;
 
         // --- A. Agarradera / Manija metálica lateral izquierda ---
         octx.save();
         const handleTop = y + h * 0.24;
         const handleBot = y + h * 0.76;
-        const handleOutX = x - Math.min(26, w * 0.16);
+        const handleOutX = x - Math.min(26, w * 0.14);
 
         // Sombra de la manija
         octx.strokeStyle = 'rgba(0,0,0,0.65)';
@@ -704,22 +776,22 @@
         // --- D. Textura punzonada (cientos de puntos/protuberancias metálicas en relieve) ---
         const innerTop = y + cyl.topPad;
         const innerH = h - cyl.topPad - cyl.botPad;
-        const rowStep = innerH / NUM_ROWS;
+        const rowStep = innerH / numRows;
 
-        for (let r = 0; r < NUM_ROWS; r++) {
+        for (let r = 0; r < numRows; r++) {
           const py = innerTop + (r + 0.5) * rowStep;
           const isOffsetRow = r % 2 === 1;
 
-          for (let c = 0; c < NUM_COLS; c++) {
+          for (let c = 0; c < numCols; c++) {
             // Proyección cilíndrica 3D: comprime los puntos hacia los bordes izquierdo y derecho
-            const u = (c + (isOffsetRow ? 0.5 : 0)) / NUM_COLS; // 0..1
+            const u = (c + (isOffsetRow ? 0.5 : 0)) / numCols; // 0..1
             const angle = (u - 0.5) * Math.PI * 0.94; // -85° a +85°
             const px = x + w * 0.5 + Math.sin(angle) * (w * 0.475);
             const cosA = Math.cos(angle); // Factor de foreshortening e iluminación
 
             if (cosA < 0.14) continue;
 
-            const dotRx = Math.max(1.0, (w / NUM_COLS) * 0.42 * cosA);
+            const dotRx = Math.max(1.0, (w / numCols) * 0.42 * cosA);
             const dotRy = Math.max(1.2, rowStep * 0.30);
 
             // Sombra inferior del punto (relieve punzonado)
@@ -832,10 +904,11 @@
         ctx.rotate(trinche.tilt);
 
         const numProngs = 11;
-        const prongLength = Math.min(cyl.w * 0.58, 96);
+        const prongLength = Math.min(cyl.w * 0.56, 112);
         const fanSpread = 28; // Apertura en abanico sobre las filas metálicas
         const handleStartX = 16;
-        const handleLen = Math.min(stageW * 0.24, 92);
+        const maxRightSpace = Math.max(58, stageW - (cyl.x + cyl.w * 0.82) - 18);
+        const handleLen = Math.min(stageW * 0.22, 86, maxRightSpace);
         const handleH = 22;
 
         // 1. Sombra proyectada del trinche sobre el cilindro
@@ -960,10 +1033,11 @@
         ctx.restore();
 
         // 2. Brillo metálico activo en la fila que se está raspando
+        const numRows = SIZES[currentSizeKey].rows;
         if (activeRowGlowAlpha > 0.01 && activeRowGlow >= 0) {
           const innerTop = cyl.y + cyl.topPad;
           const innerH = cyl.h - cyl.topPad - cyl.botPad;
-          const rowY = innerTop + (activeRowGlow + 0.5) * (innerH / NUM_ROWS);
+          const rowY = innerTop + (activeRowGlow + 0.5) * (innerH / numRows);
 
           const glowGrad = ctx.createLinearGradient(cyl.x, 0, cyl.x + cyl.w, 0);
           glowGrad.addColorStop(0, 'rgba(255,255,255,0)');
@@ -1011,11 +1085,12 @@
         const rect = canvas.getBoundingClientRect();
         const localX = clientX - rect.left;
         const localY = clientY - rect.top;
+        const numRows = SIZES[currentSizeKey].rows;
 
         // Limitar Y al área útil del cilindro
         const clampedY = Math.max(cyl.y + cyl.topPad, Math.min(cyl.y + cyl.h - cyl.botPad, localY));
         const normY = (clampedY - (cyl.y + cyl.topPad)) / (cyl.h - cyl.topPad - cyl.botPad);
-        const currentRow = Math.min(NUM_ROWS - 1, Math.max(0, Math.floor(normY * NUM_ROWS)));
+        const currentRow = Math.min(numRows - 1, Math.max(0, Math.floor(normY * numRows)));
 
         // Posicionar el trinche siguiendo el dedo (con el mango hacia la derecha)
         trinche.targetX = Math.max(cyl.x + cyl.w * 0.45, Math.min(cyl.x + cyl.w * 0.98, localX + 18));
@@ -1082,14 +1157,28 @@
         const muted = isMuted();
         if (muted) {
           btnMute.classList.add('bg-sky-500/20', 'border-sky-400/50', 'text-sky-200');
-          statusLed.className = 'w-2.5 h-2.5 rounded-full bg-amber-400 shadow-[0_0_8px_rgba(251,191,36,0.8)]';
+          statusLed.className = 'w-2.5 h-2.5 shrink-0 rounded-full bg-amber-400 shadow-[0_0_8px_rgba(251,191,36,0.8)]';
           muteBadge.textContent = 'Apagado (Chk!)';
-          muteBadge.className = 'text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-amber-500/20 border border-amber-500/40 text-amber-300';
+          muteBadge.className = 'text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-amber-500/20 border border-amber-500/40 text-amber-300 whitespace-nowrap';
         } else {
           btnMute.classList.remove('bg-sky-500/20', 'border-sky-400/50', 'text-sky-200');
-          statusLed.className = 'w-2.5 h-2.5 rounded-full bg-sky-400 shadow-[0_0_10px_rgba(56,189,248,0.85)]';
+          statusLed.className = 'w-2.5 h-2.5 shrink-0 rounded-full bg-sky-400 shadow-[0_0_10px_rgba(56,189,248,0.85)]';
           muteBadge.textContent = 'Acero Inox';
-          muteBadge.className = 'text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-slate-800/80 border border-slate-700/80 text-slate-400';
+          muteBadge.className = 'text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-slate-800/80 border border-slate-700/80 text-slate-400 whitespace-nowrap';
+        }
+      }
+
+      function applyAudioTuning() {
+        if (!audioCtx) return;
+        const now = audioCtx.currentTime;
+        const prof = PROFILES[currentProfileKey];
+        const sz = SIZES[currentSizeKey];
+        if (masterHighShelf) {
+          masterHighShelf.frequency.setTargetAtTime(6400 * sz.freqMult, now, 0.02);
+          masterHighShelf.gain.setTargetAtTime(prof.shelfGain * sz.shelfMult, now, 0.02);
+        }
+        if (frictionHP) {
+          frictionHP.frequency.setTargetAtTime(prof.hpFreq * sz.freqMult, now, 0.02);
         }
       }
 
@@ -1184,9 +1273,22 @@
           currentProfileKey = btn.dataset.profile;
           profileButtons.forEach((b) => b.classList.remove('active'));
           btn.classList.add('active');
-          if (audioCtx && masterHighShelf) {
-            masterHighShelf.gain.setTargetAtTime(PROFILES[currentProfileKey].shelfGain, audioCtx.currentTime, 0.02);
+          applyAudioTuning();
+        });
+      });
+
+      sizeButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          unlockAudio();
+          currentSizeKey = btn.dataset.size;
+          sizeButtons.forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          if (toneLabel) {
+            toneLabel.textContent = SIZES[currentSizeKey].tone;
           }
+          lastRowIndex = -1;
+          applyAudioTuning();
+          resizeCanvas();
         });
       });
 
@@ -1211,8 +1313,16 @@
       btnMute.addEventListener('pointerup', endMuteBtn);
       btnMute.addEventListener('pointerleave', endMuteBtn);
       btnMute.addEventListener('pointercancel', endMuteBtn);
+      btnMute.addEventListener('touchcancel', endMuteBtn);
 
-      // Bloqueo global de scroll accidental en iOS
+      // Reanudar AudioContext si iOS Safari lo suspende al volver a la pestaña
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible' && audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(() => {});
+        }
+      });
+
+      // Bloqueo global de scroll accidental únicamente sobre el canvas
       document.addEventListener('touchmove', (e) => {
         if (e.target === canvas) e.preventDefault();
       }, { passive: false });
