@@ -1,0 +1,1230 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+
+  <!-- Configuración PWA para iPhone (Safari pantalla completa) -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Carrasca Paisa">
+  <meta name="theme-color" content="#090b0f">
+  <title>Carrasca Metálica Paisa</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Fuente Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-touch-callout: none;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 42%, #1b222c 0%, #0d1016 55%, #07090d 100%);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      color: #f1f5f9;
+      touch-action: none;
+      overscroll-behavior: none;
+    }
+
+    .app-shell {
+      height: 100dvh;
+      width: 100%;
+      padding-top: max(10px, env(safe-area-inset-top));
+      padding-bottom: max(14px, env(safe-area-inset-bottom));
+      padding-left: max(14px, env(safe-area-inset-left));
+      padding-right: max(14px, env(safe-area-inset-right));
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    #stageContainer {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      touch-action: none;
+    }
+
+    #carrascaCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+      cursor: ns-resize;
+    }
+
+    .profile-btn {
+      transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .profile-btn.active {
+      background: linear-gradient(180deg, rgba(226, 232, 240, 0.22) 0%, rgba(148, 163, 184, 0.12) 100%);
+      color: #ffffff;
+      border-color: rgba(226, 232, 240, 0.4);
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    }
+
+    .action-btn {
+      transition: transform 0.1s ease, background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .action-btn:active {
+      transform: scale(0.96);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+
+    <!-- Encabezado y Selector de Perfil Metálico -->
+    <header class="w-full max-w-md mx-auto flex flex-col gap-2 z-20 shrink-0">
+      <div class="flex items-center justify-between px-1">
+        <div class="flex items-center gap-2">
+          <span id="statusLed" class="w-2.5 h-2.5 rounded-full bg-sky-400 shadow-[0_0_10px_rgba(56,189,248,0.85)] transition-colors"></span>
+          <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-slate-100">
+            Carrasca <span class="text-slate-400 font-semibold">Paisa</span>
+          </h1>
+        </div>
+        <div class="flex items-center gap-2">
+          <div class="w-12 h-1.5 rounded-full bg-slate-800 overflow-hidden border border-slate-700/70" aria-hidden="true">
+            <div id="velMeter" class="h-full w-0 bg-gradient-to-r from-sky-400 to-white transition-all duration-75"></div>
+          </div>
+          <span id="muteBadge" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-slate-800/80 border border-slate-700/80 text-slate-400 transition-all">
+            Acero Inox
+          </span>
+        </div>
+      </div>
+
+      <!-- 3 Perfiles Metálicos -->
+      <div class="grid grid-cols-3 gap-1 p-1 rounded-2xl bg-slate-900/90 border border-slate-800 shadow-inner">
+        <button id="profReal" type="button" data-profile="real" class="profile-btn active py-2 px-1 rounded-xl text-xs font-semibold border border-transparent text-slate-400">
+          Real Paisa
+        </button>
+        <button id="profBrillante" type="button" data-profile="brillante" class="profile-btn py-2 px-1 rounded-xl text-xs font-semibold border border-transparent text-slate-400">
+          Más Brillante
+        </button>
+        <button id="profSeco" type="button" data-profile="seco" class="profile-btn py-2 px-1 rounded-xl text-xs font-semibold border border-transparent text-slate-400">
+          Seco / Corto
+        </button>
+      </div>
+    </header>
+
+    <!-- Escenario Central Canvas 2D (Cilindro Punzonado + Trinche Animado) -->
+    <main id="stageContainer">
+      <div id="hintPill" class="absolute top-1.5 z-10 px-3 py-1 rounded-full text-[11px] font-medium bg-slate-900/80 border border-slate-700/70 text-slate-300 pointer-events-none transition-opacity duration-500 backdrop-blur-sm">
+        Desliza arriba y abajo · 2 dedos = apagar
+      </div>
+      <canvas id="carrascaCanvas" aria-label="Carrasca metálica interactiva"></canvas>
+    </main>
+
+    <!-- Controles Inferiores -->
+    <footer class="w-full max-w-md mx-auto grid grid-cols-2 gap-3 z-20 shrink-0">
+      <button id="btnAccent" type="button" class="action-btn py-3.5 px-4 rounded-2xl bg-gradient-to-b from-slate-700/60 to-slate-800/80 border border-slate-500/40 text-slate-100 font-semibold text-sm shadow-lg flex items-center justify-center gap-2">
+        <svg class="w-4 h-4 text-sky-300" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+        </svg>
+        Golpe / Acento
+      </button>
+
+      <button id="btnMute" type="button" class="action-btn py-3.5 px-4 rounded-2xl bg-slate-900/90 border border-slate-700/80 text-slate-300 font-semibold text-sm shadow-lg flex items-center justify-center gap-2">
+        <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636"/>
+        </svg>
+        Apagar (Mantener)
+      </button>
+    </footer>
+
+  </div>
+
+  <script>
+    /**
+     * Carrasca Metálica Paisa - Motor Visual Canvas 2D + Síntesis Metálica Multicapa
+     * Optimizado para iPhone (Safari iOS) y navegadores de escritorio.
+     */
+    (function () {
+      'use strict';
+
+      // ==========================================================
+      // 1. CONFIGURACIÓN Y PERFILES METÁLICOS
+      // ==========================================================
+      const PROFILES = {
+        real: {
+          name: 'Real Paisa',
+          hpFreq: 2200,
+          bp1Freq: 3800,     // Presencia "ch/sh" del acero
+          bp1Q: 1.6,
+          bp2Freq: 8600,     // Brillo de las varillas metálicas
+          bp2Q: 1.1,
+          frictionGain: 0.48,
+          grainGain: 0.52,
+          grainMinMs: 9,
+          grainMaxMs: 16,
+          grainMinFreq: 4600,
+          grainMaxFreq: 8600,
+          shelfGain: 3.5
+        },
+        brillante: {
+          name: 'Más Brillante',
+          hpFreq: 2600,
+          bp1Freq: 4200,
+          bp1Q: 1.7,
+          bp2Freq: 9600,
+          bp2Q: 1.05,
+          frictionGain: 0.52,
+          grainGain: 0.58,
+          grainMinMs: 10,
+          grainMaxMs: 18,
+          grainMinFreq: 5400,
+          grainMaxFreq: 9400,
+          shelfGain: 5.5
+        },
+        seco: {
+          name: 'Seco / Corto',
+          hpFreq: 2400,
+          bp1Freq: 3450,
+          bp1Q: 1.8,
+          bp2Freq: 7800,
+          bp2Q: 1.25,
+          frictionGain: 0.36,
+          grainGain: 0.62,
+          grainMinMs: 7,
+          grainMaxMs: 12,
+          grainMinFreq: 4500,
+          grainMaxFreq: 7800,
+          shelfGain: 2.2
+        }
+      };
+
+      const NUM_ROWS = 48; // Filas densas de puntos metálicos en relieve
+      const NUM_COLS = 22; // Columnas proyectadas en la curvatura del cilindro
+
+      // Estado general
+      let currentProfileKey = 'real';
+      let isButtonMuted = false;
+      let activeTouchCount = 0;
+      let hasInteracted = false;
+
+      // Estado del deslizamiento
+      let isScraping = false;
+      let primaryTouchId = null;
+      let lastRowIndex = -1;
+      let lastPointerY = 0;
+      let lastMoveTime = 0;
+      let currentVelocity = 0; // 0 a 1
+      let smoothVelocity = 0;
+      let scrapeDirection = 1; // 1 abajo, -1 arriba
+
+      // Estado visual del Trinche y efectos
+      const trinche = {
+        x: 0,
+        y: 0,
+        targetX: 0,
+        targetY: 0,
+        tilt: 0,
+        targetTilt: 0,
+        opacity: 0.35,
+        targetOpacity: 0.35,
+        vibrationPhase: 0
+      };
+
+      let cylinderShake = 0;
+      let activeRowGlow = -1;
+      let activeRowGlowAlpha = 0;
+      const sparks = [];
+
+      // Referencias DOM
+      const stageContainer = document.getElementById('stageContainer');
+      const canvas = document.getElementById('carrascaCanvas');
+      const ctx = canvas.getContext('2d');
+      const hintPill = document.getElementById('hintPill');
+      const statusLed = document.getElementById('statusLed');
+      const velMeter = document.getElementById('velMeter');
+      const muteBadge = document.getElementById('muteBadge');
+      const btnAccent = document.getElementById('btnAccent');
+      const btnMute = document.getElementById('btnMute');
+      const profileButtons = document.querySelectorAll('.profile-btn');
+
+      // Geometría del cilindro (calculada en resize)
+      let dpr = Math.min(window.devicePixelRatio || 1, 3);
+      let stageW = 0;
+      let stageH = 0;
+      let cyl = { x: 0, y: 0, w: 0, h: 0, topPad: 18, botPad: 18 };
+      let cylinderOffscreen = null;
+
+      // ==========================================================
+      // 2. MOTOR DE AUDIO METÁLICO REALISTA (WEB AUDIO API)
+      // ==========================================================
+      let audioCtx = null;
+      let whiteNoiseBuffer = null;
+      let masterGain = null;
+      let muteLowpass = null;
+      let masterHighShelf = null;
+
+      // Capa continua de fricción metálica en paralelo (BP1 + BP2)
+      let frictionSource = null;
+      let frictionHP = null;
+      let frictionBP1 = null;
+      let frictionBP2 = null;
+      let frictionGainNode = null;
+
+      function isMuted() {
+        return isButtonMuted || activeTouchCount >= 2;
+      }
+
+      /**
+       * Inicializa y desbloquea AudioContext para iOS Safari.
+       */
+      function unlockAudio() {
+        try {
+          if (!audioCtx) {
+            const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+            audioCtx = new AudioContextClass();
+
+            masterGain = audioCtx.createGain();
+            masterGain.gain.value = 0.95;
+
+            // Filtro pasa-bajos controlado por el apagado/mute (simula apretar el cilindro con la mano)
+            muteLowpass = audioCtx.createBiquadFilter();
+            muteLowpass.type = 'lowpass';
+            muteLowpass.frequency.setValueAtTime(18000, audioCtx.currentTime);
+            muteLowpass.Q.setValueAtTime(0.7, audioCtx.currentTime);
+
+            // Realce High-Shelf sutil para presencia nítida de acero grabado de cerca
+            masterHighShelf = audioCtx.createBiquadFilter();
+            masterHighShelf.type = 'highshelf';
+            masterHighShelf.frequency.setValueAtTime(6400, audioCtx.currentTime);
+            masterHighShelf.gain.setValueAtTime(PROFILES[currentProfileKey].shelfGain, audioCtx.currentTime);
+
+            // Compresor sutil para pegada consistente sin distorsionar
+            const compressor = audioCtx.createDynamicsCompressor();
+            compressor.threshold.setValueAtTime(-12, audioCtx.currentTime);
+            compressor.knee.setValueAtTime(12, audioCtx.currentTime);
+            compressor.ratio.setValueAtTime(4, audioCtx.currentTime);
+            compressor.attack.setValueAtTime(0.002, audioCtx.currentTime);
+            compressor.release.setValueAtTime(0.045, audioCtx.currentTime);
+
+            masterGain.connect(muteLowpass);
+            muteLowpass.connect(masterHighShelf);
+            masterHighShelf.connect(compressor);
+            compressor.connect(audioCtx.destination);
+
+            createNoiseBuffer();
+            setupContinuousFriction();
+          }
+
+          if (audioCtx.state === 'suspended') {
+            audioCtx.resume();
+          }
+
+          // Desbloqueo silencioso para Safari iOS
+          const silent = audioCtx.createBuffer(1, 1, 22050);
+          const src = audioCtx.createBufferSource();
+          src.buffer = silent;
+          src.connect(audioCtx.destination);
+          src.start(0);
+        } catch (err) {
+          console.warn('Error iniciando Web Audio:', err);
+        }
+      }
+
+      /**
+       * Genera un buffer largo (3 segundos) de ruido blanco de alta definición.
+       */
+      function createNoiseBuffer() {
+        const sr = audioCtx.sampleRate;
+        const len = sr * 3;
+        whiteNoiseBuffer = audioCtx.createBuffer(1, len, sr);
+        const data = whiteNoiseBuffer.getChannelData(0);
+        for (let i = 0; i < len; i++) {
+          data[i] = Math.random() * 2 - 1;
+        }
+      }
+
+      /**
+       * Crea la capa continua de fricción metálica:
+       * Ruido 3s en bucle -> High-Pass (~2200 Hz) -> [Bandpass 1 ("ch/sh") || Bandpass 2 (varillas)] -> Gain
+       */
+      function setupContinuousFriction() {
+        const now = audioCtx.currentTime;
+        const prof = PROFILES[currentProfileKey];
+
+        frictionSource = audioCtx.createBufferSource();
+        frictionSource.buffer = whiteNoiseBuffer;
+        frictionSource.loop = true;
+
+        frictionHP = audioCtx.createBiquadFilter();
+        frictionHP.type = 'highpass';
+        frictionHP.frequency.setValueAtTime(prof.hpFreq, now);
+
+        // Rama 1: presencia "ch/sh" del cilindro de acero (~3400-4200 Hz)
+        frictionBP1 = audioCtx.createBiquadFilter();
+        frictionBP1.type = 'bandpass';
+        frictionBP1.frequency.setValueAtTime(prof.bp1Freq, now);
+        frictionBP1.Q.setValueAtTime(prof.bp1Q, now);
+
+        const bp1Gain = audioCtx.createGain();
+        bp1Gain.gain.setValueAtTime(0.75, now);
+
+        // Rama 2: brillo fino de las varillas metálicas (~7800-9800 Hz)
+        frictionBP2 = audioCtx.createBiquadFilter();
+        frictionBP2.type = 'bandpass';
+        frictionBP2.frequency.setValueAtTime(prof.bp2Freq, now);
+        frictionBP2.Q.setValueAtTime(prof.bp2Q, now);
+
+        const bp2Gain = audioCtx.createGain();
+        bp2Gain.gain.setValueAtTime(0.65, now);
+
+        frictionGainNode = audioCtx.createGain();
+        frictionGainNode.gain.setValueAtTime(0.0001, now);
+
+        frictionSource.connect(frictionHP);
+
+        frictionHP.connect(frictionBP1);
+        frictionBP1.connect(bp1Gain);
+        bp1Gain.connect(frictionGainNode);
+
+        frictionHP.connect(frictionBP2);
+        frictionBP2.connect(bp2Gain);
+        bp2Gain.connect(frictionGainNode);
+
+        frictionGainNode.connect(masterGain);
+        frictionSource.start(0);
+      }
+
+      /**
+       * Actualiza la ganancia y frecuencias de la fricción continua en tiempo real.
+       * Al detenerse el dedo cae a 0 en ~25 ms para un corte seco y preciso.
+       */
+      function updateContinuousFriction(vel, dir) {
+        if (!audioCtx || !frictionGainNode || !frictionBP1 || !frictionBP2) return;
+        const now = audioCtx.currentTime;
+        const prof = PROFILES[currentProfileKey];
+        const muted = isMuted();
+
+        // Actualizar filtro de apagado global suavemente
+        if (muteLowpass) {
+          muteLowpass.frequency.setTargetAtTime(muted ? 2400 : 18000, now, 0.012);
+        }
+
+        // Si el dedo se detiene, corte seco en ~25ms (timeConstant 0.008 -> 3*tau = 24ms)
+        if (!isScraping || vel < 0.06) {
+          frictionGainNode.gain.setTargetAtTime(0.0001, now, 0.008);
+          return;
+        }
+
+        // Respuesta suave proporcional a la velocidad
+        const targetGain = Math.pow(vel, 1.15) * prof.frictionGain * (muted ? 0.32 : 1.0);
+
+        // Diferencia direccional: subir (+500 Hz, "tsss"), bajar (-400 Hz, "chhh")
+        const dirOffset = dir < 0 ? 500 : -400;
+        const f1 = Math.max(2400, prof.bp1Freq + dirOffset + vel * 280);
+        const f2 = Math.max(5500, prof.bp2Freq + dirOffset * 1.1 + vel * 450);
+
+        frictionHP.frequency.setTargetAtTime(prof.hpFreq, now, 0.02);
+        frictionBP1.frequency.setTargetAtTime(f1, now, 0.015);
+        frictionBP1.Q.setTargetAtTime(prof.bp1Q, now, 0.02);
+        frictionBP2.frequency.setTargetAtTime(f2, now, 0.015);
+        frictionBP2.Q.setTargetAtTime(prof.bp2Q, now, 0.02);
+        frictionGainNode.gain.setTargetAtTime(targetGain, now, 0.012);
+      }
+
+      /**
+       * Dispara una micro-ráfaga granular ultracorta (8-18 ms) de ruido metálico filtrado
+       * + un transiente seco súper amortiguado (<15 ms) al cruzar cada fila de puntos.
+       */
+      function triggerRowScrape(velocity, direction) {
+        if (!audioCtx || !whiteNoiseBuffer) return;
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+
+        const prof = PROFILES[currentProfileKey];
+        const muted = isMuted();
+        const now = audioCtx.currentTime;
+        const dirOffset = direction < 0 ? 500 : -400;
+
+        // 1. Micro-ráfaga de ruido filtrado metálico (8 a 18 ms)
+        const noise = audioCtx.createBufferSource();
+        noise.buffer = whiteNoiseBuffer;
+
+        const hp = audioCtx.createBiquadFilter();
+        hp.type = 'highpass';
+        hp.frequency.setValueAtTime(prof.hpFreq, now);
+
+        const bp = audioCtx.createBiquadFilter();
+        bp.type = 'bandpass';
+        const baseGrainFreq = prof.grainMinFreq + Math.random() * (prof.grainMaxFreq - prof.grainMinFreq);
+        const grainFreq = Math.max(3000, baseGrainFreq + dirOffset);
+        bp.frequency.setValueAtTime(muted ? grainFreq * 0.65 : grainFreq, now);
+        bp.Q.setValueAtTime(muted ? 1.1 : 1.75, now);
+
+        const durMs = muted
+          ? 7
+          : (prof.grainMinMs + Math.random() * (prof.grainMaxMs - prof.grainMinMs));
+        const durSec = durMs / 1000;
+
+        const env = audioCtx.createGain();
+        const peak = (0.16 + velocity * 0.48) * prof.grainGain * (muted ? 0.45 : 1.0);
+
+        env.gain.setValueAtTime(0.0005, now);
+        env.gain.linearRampToValueAtTime(peak, now + 0.0012);
+        env.gain.exponentialRampToValueAtTime(0.0004, now + durSec);
+
+        noise.connect(hp);
+        hp.connect(bp);
+        bp.connect(env);
+        env.connect(masterGain);
+
+        const randomOffset = Math.random() * 2.5;
+        noise.start(now, randomOffset, durSec + 0.006);
+
+        // 2. Transiente metálico súper amortiguado (< 14 ms, sin sonar a campana ni a láser)
+        if (!muted) {
+          const clickNoise = audioCtx.createBufferSource();
+          clickNoise.buffer = whiteNoiseBuffer;
+
+          const clickBP = audioCtx.createBiquadFilter();
+          clickBP.type = 'bandpass';
+          clickBP.frequency.setValueAtTime(6200 + Math.random() * 2600 + dirOffset * 0.5, now);
+          clickBP.Q.setValueAtTime(3.2, now);
+
+          const clickEnv = audioCtx.createGain();
+          const clickPeak = (0.08 + velocity * 0.18) * prof.grainGain;
+          const clickDur = 0.008 + Math.random() * 0.005; // 8 a 13 ms
+
+          clickEnv.gain.setValueAtTime(0.0005, now);
+          clickEnv.gain.linearRampToValueAtTime(clickPeak, now + 0.0008);
+          clickEnv.gain.exponentialRampToValueAtTime(0.0004, now + clickDur);
+
+          clickNoise.connect(clickBP);
+          clickBP.connect(clickEnv);
+          clickEnv.connect(masterGain);
+
+          clickNoise.start(now, Math.random() * 2.5, clickDur + 0.004);
+        }
+      }
+
+      /**
+       * Golpe seco / acento ("chak!") de las varillas planas contra el cilindro de acero.
+       */
+      function playAccentSlap() {
+        unlockAudio();
+        if (!audioCtx || !whiteNoiseBuffer) return;
+
+        const now = audioCtx.currentTime;
+        const muted = isMuted();
+
+        // 1. Ráfaga seca de impacto metálico (25 ms)
+        const noise = audioCtx.createBufferSource();
+        noise.buffer = whiteNoiseBuffer;
+
+        const hp = audioCtx.createBiquadFilter();
+        hp.type = 'highpass';
+        hp.frequency.setValueAtTime(2000, now);
+
+        const bp = audioCtx.createBiquadFilter();
+        bp.type = 'bandpass';
+        bp.frequency.setValueAtTime(muted ? 2800 : 5200, now);
+        bp.Q.setValueAtTime(1.5, now);
+
+        const nGain = audioCtx.createGain();
+        const slapDur = muted ? 0.016 : 0.026;
+        nGain.gain.setValueAtTime(0.001, now);
+        nGain.gain.linearRampToValueAtTime(muted ? 0.55 : 1.0, now + 0.0012);
+        nGain.gain.exponentialRampToValueAtTime(0.0006, now + slapDur);
+
+        noise.connect(hp);
+        hp.connect(bp);
+        bp.connect(nGain);
+        nGain.connect(masterGain);
+        noise.start(now, Math.random() * 2.0, slapDur + 0.01);
+
+        // 2. Cuerpo metálico muy corto (decay 30 ms, filtrado sin cola tonal)
+        const bodyNoise = audioCtx.createBufferSource();
+        bodyNoise.buffer = whiteNoiseBuffer;
+
+        const bodyBP = audioCtx.createBiquadFilter();
+        bodyBP.type = 'bandpass';
+        bodyBP.frequency.setValueAtTime(muted ? 1400 : 2400, now);
+        bodyBP.Q.setValueAtTime(2.4, now);
+
+        const bodyGain = audioCtx.createGain();
+        const bodyDur = muted ? 0.018 : 0.032;
+        bodyGain.gain.setValueAtTime(0.001, now);
+        bodyGain.gain.linearRampToValueAtTime(muted ? 0.3 : 0.55, now + 0.0015);
+        bodyGain.gain.exponentialRampToValueAtTime(0.0005, now + bodyDur);
+
+        bodyNoise.connect(bodyBP);
+        bodyBP.connect(bodyGain);
+        bodyGain.connect(masterGain);
+        bodyNoise.start(now, Math.random() * 2.0, bodyDur + 0.01);
+
+        // Vibración visual del cilindro y destello
+        cylinderShake = 1.0;
+        spawnSparks(cyl.x + cyl.w * 0.55, cyl.y + cyl.h * 0.5, 10);
+
+        if (navigator.vibrate) {
+          try { navigator.vibrate(14); } catch (_) {}
+        }
+      }
+
+      // ==========================================================
+      // 3. RENDERIZADO DE ALTA RESOLUCIÓN (CANVAS 2D)
+      // ==========================================================
+      function resizeCanvas() {
+        const rect = stageContainer.getBoundingClientRect();
+        stageW = rect.width;
+        stageH = rect.height;
+        dpr = Math.min(window.devicePixelRatio || 1, 3);
+
+        canvas.width = Math.floor(stageW * dpr);
+        canvas.height = Math.floor(stageH * dpr);
+
+        // Dimensiones del cilindro centrado (dejando espacio para la manija izquierda y el trinche derecho)
+        const maxCylW = Math.min(stageW * 0.52, 210);
+        const minCylW = Math.min(stageW * 0.44, 145);
+        cyl.w = Math.max(minCylW, maxCylW);
+        cyl.h = Math.min(stageH * 0.88, 560);
+        cyl.x = (stageW - cyl.w) * 0.44; // Ligeramente a la izquierda para dar espacio al mango del trinche
+        cyl.y = (stageH - cyl.h) * 0.5;
+
+        // Posición de descanso del trinche
+        if (!isScraping) {
+          trinche.targetX = cyl.x + cyl.w * 0.82;
+          trinche.targetY = cyl.y + cyl.h * 0.55;
+          trinche.x = trinche.targetX;
+          trinche.y = trinche.targetY;
+        }
+
+        prerenderCylinder();
+      }
+
+      /**
+       * Pre-renderiza el cilindro de acero inoxidable, la manija izquierda, los bordes
+       * biselados y cientos de protuberancias metálicas punzonadas en un canvas offscreen.
+       */
+      function prerenderCylinder() {
+        cylinderOffscreen = document.createElement('canvas');
+        cylinderOffscreen.width = canvas.width;
+        cylinderOffscreen.height = canvas.height;
+        const octx = cylinderOffscreen.getContext('2d');
+        octx.scale(dpr, dpr);
+
+        const { x, y, w, h } = cyl;
+
+        // --- A. Agarradera / Manija metálica lateral izquierda ---
+        octx.save();
+        const handleTop = y + h * 0.24;
+        const handleBot = y + h * 0.76;
+        const handleOutX = x - Math.min(26, w * 0.16);
+
+        // Sombra de la manija
+        octx.strokeStyle = 'rgba(0,0,0,0.65)';
+        octx.lineWidth = 11;
+        octx.lineCap = 'round';
+        octx.lineJoin = 'round';
+        octx.beginPath();
+        octx.moveTo(x + 4, handleTop + 3);
+        octx.lineTo(handleOutX, handleTop + 14);
+        octx.lineTo(handleOutX, handleBot - 14);
+        octx.lineTo(x + 4, handleBot + 3);
+        octx.stroke();
+
+        // Cuerpo metálico de la manija
+        const handleGrad = octx.createLinearGradient(handleOutX - 6, 0, x + 4, 0);
+        handleGrad.addColorStop(0, '#475569');
+        handleGrad.addColorStop(0.4, '#e2e8f0');
+        handleGrad.addColorStop(0.75, '#64748b');
+        handleGrad.addColorStop(1, '#1e293b');
+
+        octx.strokeStyle = handleGrad;
+        octx.lineWidth = 8;
+        octx.beginPath();
+        octx.moveTo(x + 2, handleTop);
+        octx.lineTo(handleOutX, handleTop + 12);
+        octx.lineTo(handleOutX, handleBot - 12);
+        octx.lineTo(x + 2, handleBot);
+        octx.stroke();
+
+        // Brillo fino en el borde exterior de la manija
+        octx.strokeStyle = 'rgba(255,255,255,0.55)';
+        octx.lineWidth = 1.6;
+        octx.beginPath();
+        octx.moveTo(handleOutX - 1.5, handleTop + 14);
+        octx.lineTo(handleOutX - 1.5, handleBot - 14);
+        octx.stroke();
+        octx.restore();
+
+        // --- B. Sombra proyectada del cilindro ---
+        octx.save();
+        octx.shadowColor = 'rgba(0, 0, 0, 0.75)';
+        octx.shadowBlur = 32;
+        octx.shadowOffsetY = 14;
+        octx.fillStyle = '#0f172a';
+        roundRectPath(octx, x, y, w, h, 14);
+        octx.fill();
+        octx.restore();
+
+        // --- C. Cuerpo cilíndrico de acero inoxidable cepillado ---
+        octx.save();
+        roundRectPath(octx, x, y, w, h, 14);
+        octx.clip();
+
+        const metalGrad = octx.createLinearGradient(x, 0, x + w, 0);
+        metalGrad.addColorStop(0.00, '#2a3038');
+        metalGrad.addColorStop(0.10, '#64707d');
+        metalGrad.addColorStop(0.24, '#cbd5e1');
+        metalGrad.addColorStop(0.36, '#f8fafc'); // Reflejo especular principal
+        metalGrad.addColorStop(0.46, '#b6c2cf');
+        metalGrad.addColorStop(0.64, '#768391');
+        metalGrad.addColorStop(0.80, '#a3b1bf'); // Reflejo secundario
+        metalGrad.addColorStop(0.92, '#475569');
+        metalGrad.addColorStop(1.00, '#1e242b');
+
+        octx.fillStyle = metalGrad;
+        octx.fillRect(x, y, w, h);
+
+        // --- D. Textura punzonada (cientos de puntos/protuberancias metálicas en relieve) ---
+        const innerTop = y + cyl.topPad;
+        const innerH = h - cyl.topPad - cyl.botPad;
+        const rowStep = innerH / NUM_ROWS;
+
+        for (let r = 0; r < NUM_ROWS; r++) {
+          const py = innerTop + (r + 0.5) * rowStep;
+          const isOffsetRow = r % 2 === 1;
+
+          for (let c = 0; c < NUM_COLS; c++) {
+            // Proyección cilíndrica 3D: comprime los puntos hacia los bordes izquierdo y derecho
+            const u = (c + (isOffsetRow ? 0.5 : 0)) / NUM_COLS; // 0..1
+            const angle = (u - 0.5) * Math.PI * 0.94; // -85° a +85°
+            const px = x + w * 0.5 + Math.sin(angle) * (w * 0.475);
+            const cosA = Math.cos(angle); // Factor de foreshortening e iluminación
+
+            if (cosA < 0.14) continue;
+
+            const dotRx = Math.max(1.0, (w / NUM_COLS) * 0.42 * cosA);
+            const dotRy = Math.max(1.2, rowStep * 0.30);
+
+            // Sombra inferior del punto (relieve punzonado)
+            octx.fillStyle = `rgba(12, 18, 26, ${(0.55 * cosA).toFixed(2)})`;
+            octx.beginPath();
+            octx.ellipse(px, py + dotRy * 0.55, dotRx, dotRy * 0.9, 0, 0, Math.PI * 2);
+            octx.fill();
+
+            // Brillo superior especular del punto
+            const specBoost = Math.exp(-Math.pow((u - 0.36) * 4.5, 2)); // Más brillo en el reflejo principal
+            const highlightAlpha = Math.min(0.95, (0.35 + specBoost * 0.6) * cosA);
+            octx.fillStyle = `rgba(255, 255, 255, ${highlightAlpha.toFixed(2)})`;
+            octx.beginPath();
+            octx.ellipse(px, py - dotRy * 0.35, dotRx * 0.88, dotRy * 0.72, 0, 0, Math.PI * 2);
+            octx.fill();
+
+            // Centro metálico del punto
+            octx.fillStyle = `rgba(148, 163, 184, ${(0.45 * cosA).toFixed(2)})`;
+            octx.beginPath();
+            octx.ellipse(px, py, dotRx * 0.65, dotRy * 0.55, 0, 0, Math.PI * 2);
+            octx.fill();
+          }
+        }
+
+        // Sombreado cilíndrico vertical final para profundidad 3D
+        const depthGrad = octx.createLinearGradient(x, 0, x + w, 0);
+        depthGrad.addColorStop(0.00, 'rgba(0, 0, 0, 0.52)');
+        depthGrad.addColorStop(0.18, 'rgba(0, 0, 0, 0.05)');
+        depthGrad.addColorStop(0.36, 'rgba(255, 255, 255, 0.16)');
+        depthGrad.addColorStop(0.65, 'rgba(0, 0, 0, 0.08)');
+        depthGrad.addColorStop(1.00, 'rgba(0, 0, 0, 0.58)');
+        octx.fillStyle = depthGrad;
+        octx.fillRect(x, y, w, h);
+
+        // --- E. Bordes superior e inferior enrollados/biselados ---
+        drawMetallicRim(octx, x, y, w, 13, true);
+        drawMetallicRim(octx, x, y + h - 13, w, 13, false);
+
+        octx.restore();
+      }
+
+      function drawMetallicRim(context, x, y, w, h, isTop) {
+        const rimGrad = context.createLinearGradient(0, y, 0, y + h);
+        if (isTop) {
+          rimGrad.addColorStop(0, '#334155');
+          rimGrad.addColorStop(0.35, '#f8fafc');
+          rimGrad.addColorStop(0.7, '#94a3b8');
+          rimGrad.addColorStop(1, '#1e293b');
+        } else {
+          rimGrad.addColorStop(0, '#1e293b');
+          rimGrad.addColorStop(0.35, '#94a3b8');
+          rimGrad.addColorStop(0.7, '#e2e8f0');
+          rimGrad.addColorStop(1, '#0f172a');
+        }
+        context.fillStyle = rimGrad;
+        context.fillRect(x, y, w, h);
+
+        // Sombra lateral en el borde
+        const sideGrad = context.createLinearGradient(x, 0, x + w, 0);
+        sideGrad.addColorStop(0, 'rgba(0,0,0,0.45)');
+        sideGrad.addColorStop(0.35, 'rgba(255,255,255,0.18)');
+        sideGrad.addColorStop(1, 'rgba(0,0,0,0.52)');
+        context.fillStyle = sideGrad;
+        context.fillRect(x, y, w, h);
+      }
+
+      function roundRectPath(context, x, y, w, h, r) {
+        context.beginPath();
+        context.moveTo(x + r, y);
+        context.lineTo(x + w - r, y);
+        context.quadraticCurveTo(x + w, y, x + w, y + r);
+        context.lineTo(x + w, y + h - r);
+        context.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+        context.lineTo(x + r, y + h);
+        context.quadraticCurveTo(x, y + h, x, y + h - r);
+        context.lineTo(x, y + r);
+        context.quadraticCurveTo(x, y, x + r, y);
+        context.closePath();
+      }
+
+      /**
+       * Genera chispas / destellos metálicos en la zona de contacto de las varillas.
+       */
+      function spawnSparks(x, y, count) {
+        for (let i = 0; i < count; i++) {
+          sparks.push({
+            x: x + (Math.random() - 0.5) * 34,
+            y: y + (Math.random() - 0.5) * 14,
+            vx: (Math.random() - 0.5) * 2.8,
+            vy: (Math.random() - 0.5) * 2.8 - scrapeDirection * 1.1,
+            life: 1.0,
+            decay: 0.08 + Math.random() * 0.08,
+            size: 1.2 + Math.random() * 1.8
+          });
+        }
+      }
+
+      /**
+       * Dibuja el Trinche / Tenedor de 11 varillas metálicas con mango de madera clara.
+       */
+      function drawTrinche() {
+        ctx.save();
+        ctx.globalAlpha = trinche.opacity;
+
+        // Vibración sutil proporcional a la velocidad
+        const vibAmp = isScraping ? smoothVelocity * 2.2 : 0;
+        const vibY = Math.sin(trinche.vibrationPhase) * vibAmp;
+
+        ctx.translate(trinche.x, trinche.y + vibY);
+        ctx.rotate(trinche.tilt);
+
+        const numProngs = 11;
+        const prongLength = Math.min(cyl.w * 0.58, 96);
+        const fanSpread = 28; // Apertura en abanico sobre las filas metálicas
+        const handleStartX = 16;
+        const handleLen = Math.min(stageW * 0.24, 92);
+        const handleH = 22;
+
+        // 1. Sombra proyectada del trinche sobre el cilindro
+        ctx.save();
+        ctx.translate(4, 7);
+        ctx.strokeStyle = 'rgba(0, 0, 0, 0.38)';
+        ctx.lineWidth = 1.8;
+        for (let i = 0; i < numProngs; i++) {
+          const t = (i / (numProngs - 1)) - 0.5;
+          ctx.beginPath();
+          ctx.moveTo(handleStartX, t * 10);
+          ctx.lineTo(-prongLength * 0.45, t * fanSpread);
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        // 2. Las 11 varillas delgadas de acero inoxidable en forma de abanico/peinilla
+        for (let i = 0; i < numProngs; i++) {
+          const t = (i / (numProngs - 1)) - 0.5; // -0.5 a +0.5
+          const startY = t * 11;
+          const endY = t * fanSpread;
+          const endX = -prongLength * 0.45 + Math.abs(t) * 6; // Puntas ligeramente curvas
+
+          // Cuerpo de la varilla
+          const wireGrad = ctx.createLinearGradient(endX, endY, handleStartX, startY);
+          wireGrad.addColorStop(0, '#ffffff');
+          wireGrad.addColorStop(0.35, '#cbd5e1');
+          wireGrad.addColorStop(0.75, '#64748b');
+          wireGrad.addColorStop(1, '#94a3b8');
+
+          ctx.strokeStyle = wireGrad;
+          ctx.lineWidth = 1.65;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(handleStartX, startY);
+          ctx.lineTo(endX, endY);
+          ctx.stroke();
+
+          // Destello en la punta que roza el cilindro
+          if (isScraping && smoothVelocity > 0.15) {
+            ctx.fillStyle = `rgba(224, 242, 254, ${Math.min(0.9, smoothVelocity).toFixed(2)})`;
+            ctx.beginPath();
+            ctx.arc(endX, endY, 1.5, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        // 3. Virola / Collar metálico que sujeta las varillas
+        const collarGrad = ctx.createLinearGradient(0, -10, 0, 10);
+        collarGrad.addColorStop(0, '#475569');
+        collarGrad.addColorStop(0.4, '#f8fafc');
+        collarGrad.addColorStop(1, '#1e293b');
+        ctx.fillStyle = collarGrad;
+        roundRectPath(ctx, handleStartX - 3, -9, 12, 18, 3);
+        ctx.fill();
+
+        // 4. Mango de madera clara (hacia la derecha para no tapar el cilindro)
+        const woodGrad = ctx.createLinearGradient(0, -handleH / 2, 0, handleH / 2);
+        woodGrad.addColorStop(0.0, '#c89b66');
+        woodGrad.addColorStop(0.3, '#f3d5a5'); // Luz superior madera clara
+        woodGrad.addColorStop(0.65, '#d4a36a');
+        woodGrad.addColorStop(1.0, '#8c5e32');
+
+        ctx.fillStyle = woodGrad;
+        ctx.shadowColor = 'rgba(0,0,0,0.45)';
+        ctx.shadowBlur = 10;
+        ctx.shadowOffsetY = 4;
+        roundRectPath(ctx, handleStartX + 7, -handleH / 2, handleLen, handleH, 9);
+        ctx.fill();
+        ctx.shadowColor = 'transparent';
+
+        // Vetas sutiles de la madera
+        ctx.strokeStyle = 'rgba(110, 68, 28, 0.25)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(handleStartX + 14, -4);
+        ctx.lineTo(handleStartX + handleLen - 2, -3);
+        ctx.moveTo(handleStartX + 12, 3);
+        ctx.lineTo(handleStartX + handleLen - 5, 4);
+        ctx.stroke();
+
+        ctx.restore();
+      }
+
+      /**
+       * Bucle principal de animación a 60fps.
+       */
+      function renderLoop() {
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, stageW, stageH);
+
+        // Decaimiento suave de velocidad y sacudida
+        smoothVelocity += (currentVelocity - smoothVelocity) * 0.22;
+        if (!isScraping) {
+          currentVelocity *= 0.82;
+        }
+        cylinderShake *= 0.80;
+        if (cylinderShake < 0.01) cylinderShake = 0;
+
+        // Actualizar fricción continua
+        updateContinuousFriction(smoothVelocity, scrapeDirection);
+
+        // Indicador visual sutil de velocidad/contacto
+        if (velMeter) {
+          const pct = isScraping ? Math.min(100, Math.round(smoothVelocity * 100)) : 0;
+          velMeter.style.width = pct + '%';
+        }
+
+        // 1. Dibujar cilindro pre-renderizado (con ligera vibración al dar golpe/acento)
+        ctx.save();
+        if (cylinderShake > 0) {
+          const sx = (Math.random() - 0.5) * 4 * cylinderShake;
+          const sy = (Math.random() - 0.5) * 2 * cylinderShake;
+          ctx.translate(sx, sy);
+        }
+        if (isMuted()) {
+          ctx.filter = 'brightness(0.84) contrast(1.05)';
+        }
+        if (cylinderOffscreen) {
+          ctx.drawImage(cylinderOffscreen, 0, 0, stageW, stageH);
+        }
+        ctx.restore();
+
+        // 2. Brillo metálico activo en la fila que se está raspando
+        if (activeRowGlowAlpha > 0.01 && activeRowGlow >= 0) {
+          const innerTop = cyl.y + cyl.topPad;
+          const innerH = cyl.h - cyl.topPad - cyl.botPad;
+          const rowY = innerTop + (activeRowGlow + 0.5) * (innerH / NUM_ROWS);
+
+          const glowGrad = ctx.createLinearGradient(cyl.x, 0, cyl.x + cyl.w, 0);
+          glowGrad.addColorStop(0, 'rgba(255,255,255,0)');
+          glowGrad.addColorStop(0.35, `rgba(224, 242, 254, ${(activeRowGlowAlpha * 0.55).toFixed(2)})`);
+          glowGrad.addColorStop(0.65, `rgba(255, 255, 255, ${(activeRowGlowAlpha * 0.45).toFixed(2)})`);
+          glowGrad.addColorStop(1, 'rgba(255,255,255,0)');
+
+          ctx.fillStyle = glowGrad;
+          ctx.fillRect(cyl.x + 4, rowY - 7, cyl.w - 8, 14);
+          activeRowGlowAlpha *= 0.82;
+        }
+
+        // 3. Chispas / Destellos metálicos
+        for (let i = sparks.length - 1; i >= 0; i--) {
+          const s = sparks[i];
+          s.x += s.vx;
+          s.y += s.vy;
+          s.life -= s.decay;
+          if (s.life <= 0) {
+            sparks.splice(i, 1);
+            continue;
+          }
+          ctx.fillStyle = `rgba(240, 249, 255, ${s.life.toFixed(2)})`;
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.size * s.life, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // 4. Interpolación y dibujo del Trinche
+        trinche.x += (trinche.targetX - trinche.x) * 0.35;
+        trinche.y += (trinche.targetY - trinche.y) * 0.45;
+        trinche.tilt += (trinche.targetTilt - trinche.tilt) * 0.25;
+        trinche.opacity += (trinche.targetOpacity - trinche.opacity) * 0.22;
+        trinche.vibrationPhase += 0.85 + smoothVelocity * 1.4;
+
+        drawTrinche();
+
+        requestAnimationFrame(renderLoop);
+      }
+
+      // ==========================================================
+      // 4. FÍSICA DEL DESLIZAMIENTO (TÁCTIL IPHONE Y MOUSE)
+      // ==========================================================
+      function handleScrapeInput(clientX, clientY, isStart) {
+        const rect = canvas.getBoundingClientRect();
+        const localX = clientX - rect.left;
+        const localY = clientY - rect.top;
+
+        // Limitar Y al área útil del cilindro
+        const clampedY = Math.max(cyl.y + cyl.topPad, Math.min(cyl.y + cyl.h - cyl.botPad, localY));
+        const normY = (clampedY - (cyl.y + cyl.topPad)) / (cyl.h - cyl.topPad - cyl.botPad);
+        const currentRow = Math.min(NUM_ROWS - 1, Math.max(0, Math.floor(normY * NUM_ROWS)));
+
+        // Posicionar el trinche siguiendo el dedo (con el mango hacia la derecha)
+        trinche.targetX = Math.max(cyl.x + cyl.w * 0.45, Math.min(cyl.x + cyl.w * 0.98, localX + 18));
+        trinche.targetY = clampedY;
+        trinche.targetOpacity = 1.0;
+
+        const now = performance.now();
+
+        if (isStart) {
+          lastRowIndex = currentRow;
+          lastPointerY = clientY;
+          lastMoveTime = now;
+          currentVelocity = 0.28;
+          trinche.x = trinche.targetX;
+          trinche.y = trinche.targetY;
+          triggerRowScrape(0.32, 1);
+          activeRowGlow = currentRow;
+          activeRowGlowAlpha = 0.8;
+          return;
+        }
+
+        const dt = Math.max(4, now - lastMoveTime);
+        const dy = clientY - lastPointerY;
+        const speedPxPerMs = Math.abs(dy) / dt;
+
+        if (Math.abs(dy) > 0.5) {
+          scrapeDirection = dy >= 0 ? 1 : -1;
+          currentVelocity = Math.min(1.0, Math.max(0.15, speedPxPerMs / 2.1));
+          // Inclinar el trinche suavemente según la dirección del movimiento
+          trinche.targetTilt = scrapeDirection * Math.min(0.24, 0.08 + currentVelocity * 0.16);
+        }
+
+        if (currentRow !== lastRowIndex) {
+          const steps = Math.abs(currentRow - lastRowIndex);
+          // Limitar a 2 disparos por frame para evitar saturación en movimientos extremos
+          const triggers = Math.min(steps, 2);
+          for (let i = 0; i < triggers; i++) {
+            triggerRowScrape(currentVelocity, scrapeDirection);
+          }
+
+          activeRowGlow = currentRow;
+          activeRowGlowAlpha = Math.min(1.0, 0.45 + currentVelocity * 0.65);
+
+          if (currentVelocity > 0.32 && !isMuted()) {
+            spawnSparks(cyl.x + cyl.w * 0.52, clampedY, Math.ceil(currentVelocity * 3));
+          }
+
+          lastRowIndex = currentRow;
+          lastPointerY = clientY;
+          lastMoveTime = now;
+        }
+      }
+
+      function endScrape() {
+        isScraping = false;
+        currentVelocity = 0;
+        lastRowIndex = -1;
+        trinche.targetX = cyl.x + cyl.w * 0.82;
+        trinche.targetTilt = 0;
+        trinche.targetOpacity = 0.35;
+      }
+
+      function updateMuteUI() {
+        const muted = isMuted();
+        if (muted) {
+          btnMute.classList.add('bg-sky-500/20', 'border-sky-400/50', 'text-sky-200');
+          statusLed.className = 'w-2.5 h-2.5 rounded-full bg-amber-400 shadow-[0_0_8px_rgba(251,191,36,0.8)]';
+          muteBadge.textContent = 'Apagado (Chk!)';
+          muteBadge.className = 'text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-amber-500/20 border border-amber-500/40 text-amber-300';
+        } else {
+          btnMute.classList.remove('bg-sky-500/20', 'border-sky-400/50', 'text-sky-200');
+          statusLed.className = 'w-2.5 h-2.5 rounded-full bg-sky-400 shadow-[0_0_10px_rgba(56,189,248,0.85)]';
+          muteBadge.textContent = 'Acero Inox';
+          muteBadge.className = 'text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-slate-800/80 border border-slate-700/80 text-slate-400';
+        }
+      }
+
+      // --- Eventos Táctiles (iPhone / Android con multitouch) ---
+      canvas.addEventListener('touchstart', (e) => {
+        e.preventDefault();
+        unlockAudio();
+        if (!hasInteracted) {
+          hasInteracted = true;
+          hintPill.style.opacity = '0';
+        }
+
+        activeTouchCount = e.touches.length;
+        updateMuteUI();
+
+        if (primaryTouchId === null && e.changedTouches.length > 0) {
+          const t = e.changedTouches[0];
+          primaryTouchId = t.identifier;
+          isScraping = true;
+          handleScrapeInput(t.clientX, t.clientY, true);
+        }
+      }, { passive: false });
+
+      canvas.addEventListener('touchmove', (e) => {
+        e.preventDefault();
+        for (let i = 0; i < e.touches.length; i++) {
+          if (e.touches[i].identifier === primaryTouchId) {
+            handleScrapeInput(e.touches[i].clientX, e.touches[i].clientY, false);
+            break;
+          }
+        }
+      }, { passive: false });
+
+      canvas.addEventListener('touchend', (e) => {
+        e.preventDefault();
+        activeTouchCount = e.touches.length;
+        updateMuteUI();
+
+        let stillActive = false;
+        for (let i = 0; i < e.touches.length; i++) {
+          if (e.touches[i].identifier === primaryTouchId) {
+            stillActive = true;
+            break;
+          }
+        }
+        if (!stillActive) {
+          primaryTouchId = null;
+          endScrape();
+        }
+      }, { passive: false });
+
+      canvas.addEventListener('touchcancel', () => {
+        activeTouchCount = 0;
+        primaryTouchId = null;
+        updateMuteUI();
+        endScrape();
+      });
+
+      // --- Eventos de Mouse / Pointer (para pruebas en PC) ---
+      canvas.addEventListener('pointerdown', (e) => {
+        if (e.pointerType === 'touch') return;
+        unlockAudio();
+        if (!hasInteracted) {
+          hasInteracted = true;
+          hintPill.style.opacity = '0';
+        }
+        isScraping = true;
+        canvas.setPointerCapture(e.pointerId);
+        handleScrapeInput(e.clientX, e.clientY, true);
+      });
+
+      canvas.addEventListener('pointermove', (e) => {
+        if (e.pointerType === 'touch' || !isScraping) return;
+        handleScrapeInput(e.clientX, e.clientY, false);
+      });
+
+      canvas.addEventListener('pointerup', (e) => {
+        if (e.pointerType === 'touch') return;
+        endScrape();
+      });
+
+      canvas.addEventListener('pointercancel', () => {
+        endScrape();
+      });
+
+      // ==========================================================
+      // 5. CONTROLES DE INTERFAZ
+      // ==========================================================
+      profileButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          unlockAudio();
+          currentProfileKey = btn.dataset.profile;
+          profileButtons.forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          if (audioCtx && masterHighShelf) {
+            masterHighShelf.gain.setTargetAtTime(PROFILES[currentProfileKey].shelfGain, audioCtx.currentTime, 0.02);
+          }
+        });
+      });
+
+      btnAccent.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        playAccentSlap();
+      });
+
+      const startMuteBtn = (e) => {
+        e.preventDefault();
+        unlockAudio();
+        isButtonMuted = true;
+        updateMuteUI();
+      };
+      const endMuteBtn = (e) => {
+        e.preventDefault();
+        isButtonMuted = false;
+        updateMuteUI();
+      };
+
+      btnMute.addEventListener('pointerdown', startMuteBtn);
+      btnMute.addEventListener('pointerup', endMuteBtn);
+      btnMute.addEventListener('pointerleave', endMuteBtn);
+      btnMute.addEventListener('pointercancel', endMuteBtn);
+
+      // Bloqueo global de scroll accidental en iOS
+      document.addEventListener('touchmove', (e) => {
+        if (e.target === canvas) e.preventDefault();
+      }, { passive: false });
+
+      window.addEventListener('resize', resizeCanvas);
+
+      // Inicio seguro tras cargar la ventana
+      window.onload = function () {
+        resizeCanvas();
+        requestAnimationFrame(renderLoop);
+      };
+    })();
+  </script>
+</body>
+</html>
